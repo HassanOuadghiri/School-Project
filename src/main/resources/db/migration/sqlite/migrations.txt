@@ -1,0 +1,5 @@
+# Applied in this order. Never edit a script that has been released - add a new one instead.
+V1__initial_schema.sql
+V2__search_indexes.sql
+V3__versioning_and_history.sql
+V4__grade_statistics_cache.sql
