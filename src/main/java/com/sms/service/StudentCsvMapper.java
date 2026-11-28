@@ -70,6 +70,9 @@ public final class StudentCsvMapper {
      */
     public static void write(Path file, List<Student> students) {
         Path absolute = file.toAbsolutePath();
+        if (Files.isDirectory(absolute)) {
+            throw new CsvException("Cannot write " + file + ": it is a directory", 0, null);
+        }
         Path tmp = null;
         try {
             if (absolute.getParent() != null) {
