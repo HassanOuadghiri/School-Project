@@ -1,0 +1,23 @@
+# Build output
+target/
+build/
+out/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Runtime artefacts
+logs/
+*.log
+backups/
+exports/
+
+# OS
+.DS_Store
+Thumbs.db
