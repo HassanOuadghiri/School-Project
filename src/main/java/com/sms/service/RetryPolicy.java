@@ -13,6 +13,7 @@ import java.util.logging.Logger;
  */
 public final class RetryPolicy {
 
+    /** Logger of this class. */
     private static final Logger LOG = Logger.getLogger(RetryPolicy.class.getName());
 
     /** Default policy: 3 attempts, 100 ms initial back-off. */
@@ -20,7 +21,9 @@ public final class RetryPolicy {
     /** Policy that never retries. */
     public static final RetryPolicy NONE = new RetryPolicy(1, Duration.ZERO);
 
+    /** Total number of attempts. */
     private final int maxAttempts;
+    /** Wait before the second attempt (doubled each retry). */
     private final Duration initialBackoff;
 
     /**
@@ -85,6 +88,11 @@ public final class RetryPolicy {
         return maxAttempts;
     }
 
+    /**
+     * Sleeps, restoring the interrupt flag if interrupted.
+     *
+     * @param millis time to sleep
+     */
     private static void sleep(long millis) {
         if (millis <= 0) {
             return;

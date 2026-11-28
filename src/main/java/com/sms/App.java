@@ -34,8 +34,10 @@ import java.util.logging.Logger;
  */
 public final class App {
 
+    /** Logger of this class. */
     private static final Logger LOG = Logger.getLogger(App.class.getName());
 
+    /** Not instantiable - use {@link #main(String[])}. */
     private App() {
     }
 
@@ -106,6 +108,7 @@ public final class App {
         });
     }
 
+    /** Selects the Nimbus look and feel (falls back to the system one). */
     private static void setLookAndFeel() {
         try {
             for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {

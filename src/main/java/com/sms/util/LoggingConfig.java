@@ -14,8 +14,10 @@ import java.util.logging.Logger;
  */
 public final class LoggingConfig {
 
+    /** Whether {@link #configure()} already ran. */
     private static volatile boolean configured;
 
+    /** Utility class - not instantiable. */
     private LoggingConfig() {
     }
 

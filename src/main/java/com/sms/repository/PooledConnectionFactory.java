@@ -40,11 +40,13 @@ import java.util.logging.Logger;
  */
 public class PooledConnectionFactory implements ConnectionFactory {
 
+    /** Logger of this class. */
     private static final Logger LOG = Logger.getLogger(PooledConnectionFactory.class.getName());
 
     /** Maximum time a caller waits for a free connection. */
     public static final int ACQUIRE_TIMEOUT_SECONDS = 10;
 
+    /** Connection settings. */
     private final DatabaseConfig config;
     /** Idle physical connections. */
     private final BlockingQueue<Connection> idle = new LinkedBlockingQueue<>();
@@ -54,6 +56,7 @@ public class PooledConnectionFactory implements ConnectionFactory {
     private final AtomicInteger created = new AtomicInteger();
     /** Number of connections currently lent out. */
     private final AtomicInteger inUse = new AtomicInteger();
+    /** Whether the pool/manager has been closed. */
     private final AtomicBoolean closed = new AtomicBoolean();
 
     /**
@@ -99,7 +102,11 @@ public class PooledConnectionFactory implements ConnectionFactory {
         return wrap(physical);
     }
 
-    /** Creates an extra connection if the pool is still below its maximum size (race-free). */
+    /**
+     * Creates an extra connection if the pool is still below its maximum size (race-free).
+     *
+     * @return a new connection, or {@code null} if the pool is full
+     */
     private Connection tryCreateExtra() {
         while (true) {
             int current = created.get();
@@ -117,6 +124,11 @@ public class PooledConnectionFactory implements ConnectionFactory {
         }
     }
 
+    /**
+     * Opens a physical connection and counts it.
+     *
+     * @return the connection
+     */
     private Connection createPhysical() {
         created.incrementAndGet();
         try {
@@ -127,6 +139,11 @@ public class PooledConnectionFactory implements ConnectionFactory {
         }
     }
 
+    /**
+     * Opens a physical connection and applies the SQLite pragmas.
+     *
+     * @return the connection
+     */
     private Connection openPhysical() {
         try {
             Properties props = new Properties();
@@ -154,7 +171,12 @@ public class PooledConnectionFactory implements ConnectionFactory {
         }
     }
 
-    /** Replaces a connection that was closed underneath us. */
+    /**
+     * Replaces a connection that was closed underneath us.
+     *
+     * @param physical connection taken from the pool
+     * @return the same connection, or a new one if it was closed
+     */
     private Connection ensureValid(Connection physical) {
         try {
             if (!physical.isClosed()) {
@@ -168,12 +190,23 @@ public class PooledConnectionFactory implements ConnectionFactory {
         return openPhysical();
     }
 
+    /**
+     * Wraps a physical connection in a pool-aware proxy.
+     *
+     * @param physical the connection
+     * @return the proxy handed to callers
+     */
     private Connection wrap(Connection physical) {
         InvocationHandler handler = new PooledHandler(physical);
         return (Connection) Proxy.newProxyInstance(
                 Connection.class.getClassLoader(), new Class<?>[]{Connection.class}, handler);
     }
 
+    /**
+     * Resets a connection and puts it back into the pool (or closes it if the pool is closed).
+     *
+     * @param physical the connection
+     */
     private void release(Connection physical) {
         inUse.decrementAndGet();
         try {
@@ -232,6 +265,11 @@ public class PooledConnectionFactory implements ConnectionFactory {
         }
     }
 
+    /**
+     * Closes a connection, ignoring errors.
+     *
+     * @param c the connection
+     */
     private static void closeQuietly(Connection c) {
         try {
             c.close();
@@ -242,9 +280,16 @@ public class PooledConnectionFactory implements ConnectionFactory {
 
     /** Proxy handler: intercepts close()/isClosed(), forwards everything else. */
     private final class PooledHandler implements InvocationHandler {
+        /** The physical connection behind the proxy. */
         private final Connection physical;
+        /** Whether this proxy was already closed (returned to the pool). */
         private boolean returned;
 
+        /**
+         * Creates the handler.
+         *
+         * @param physical the pooled physical connection
+         */
         PooledHandler(Connection physical) {
             this.physical = physical;
         }

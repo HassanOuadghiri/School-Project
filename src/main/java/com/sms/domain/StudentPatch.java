@@ -17,14 +17,26 @@ import java.util.Optional;
  */
 public final class StudentPatch {
 
+    /** New name, {@code null} = keep. */
     private final String name;
+    /** New age, {@code null} = keep. */
     private final Integer age;
+    /** New grade, {@code null} = keep. */
     private final Double grade;
+    /** New enrollment date, {@code null} = keep. */
     private final LocalDate enrollmentDate;
+    /** Replacement course list, {@code null} = keep. */
     private final List<String> courses;
+    /** Courses to add. */
     private final List<String> coursesToAdd;
+    /** Courses to remove. */
     private final List<String> coursesToRemove;
 
+    /**
+     * Copies the builder state.
+     *
+     * @param b the builder
+     */
     private StudentPatch(Builder b) {
         this.name = b.name;
         this.age = b.age;
@@ -77,22 +89,38 @@ public final class StudentPatch {
                 && courses == null && coursesToAdd.isEmpty() && coursesToRemove.isEmpty();
     }
 
-    /** @return new name, if set */
+    /**
+     * Returns new name, if set.
+     *
+     * @return new name, if set
+     */
     public Optional<String> getName() {
         return Optional.ofNullable(name);
     }
 
-    /** @return new age, if set */
+    /**
+     * Returns new age, if set.
+     *
+     * @return new age, if set
+     */
     public Optional<Integer> getAge() {
         return Optional.ofNullable(age);
     }
 
-    /** @return new grade, if set */
+    /**
+     * Returns new grade, if set.
+     *
+     * @return new grade, if set
+     */
     public Optional<Double> getGrade() {
         return Optional.ofNullable(grade);
     }
 
-    /** @return new enrollment date, if set */
+    /**
+     * Returns new enrollment date, if set.
+     *
+     * @return new enrollment date, if set
+     */
     public Optional<LocalDate> getEnrollmentDate() {
         return Optional.ofNullable(enrollmentDate);
     }
@@ -101,14 +129,22 @@ public final class StudentPatch {
      * Builder for {@link StudentPatch}. Every method returns the builder for chaining.
      */
     public static final class Builder {
+        /** New name, {@code null} = keep. */
         private String name;
+        /** New age, {@code null} = keep. */
         private Integer age;
+        /** New grade, {@code null} = keep. */
         private Double grade;
+        /** New enrollment date, {@code null} = keep. */
         private LocalDate enrollmentDate;
+        /** Replacement course list, {@code null} = keep. */
         private Collection<String> courses;
+        /** Courses to add. */
         private final List<String> coursesToAdd = new ArrayList<>();
+        /** Courses to remove. */
         private final List<String> coursesToRemove = new ArrayList<>();
 
+        /** Use {@link StudentPatch#builder()}. */
         private Builder() {
         }
 

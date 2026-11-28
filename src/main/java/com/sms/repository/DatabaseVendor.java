@@ -18,6 +18,11 @@ public enum DatabaseVendor {
     /** Folder below {@code db/migration} containing this vendor's scripts. */
     private final String migrationFolder;
 
+    /**
+     * Creates a vendor constant.
+     *
+     * @param migrationFolder folder name below {@code db/migration}
+     */
     DatabaseVendor(String migrationFolder) {
         this.migrationFolder = migrationFolder;
     }

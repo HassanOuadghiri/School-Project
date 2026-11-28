@@ -34,6 +34,7 @@ public final class StudentIdGenerator implements Supplier<String> {
     /** Mixed into the hash so two IDs generated in the same nanosecond still differ. */
     private static final AtomicLong COUNTER = new AtomicLong();
 
+    /** Use {@link #INSTANCE} or {@link #generate()}. */
     private StudentIdGenerator() {
     }
 

@@ -12,6 +12,7 @@ import java.util.logging.SimpleFormatter;
  */
 public final class UiLogHandler extends Handler {
 
+    /** Receives the formatted messages. */
     private final Consumer<String> sink;
 
     /**

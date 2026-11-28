@@ -72,6 +72,7 @@ import java.util.stream.Collectors;
  */
 public final class StudentManagerImpl implements StudentManager {
 
+    /** Logger of this class. */
     private static final Logger LOG = Logger.getLogger(StudentManagerImpl.class.getName());
 
     /** System property that overrides the database file location. */
@@ -79,21 +80,38 @@ public final class StudentManagerImpl implements StudentManager {
     /** Default database file, relative to the working directory. */
     public static final String DEFAULT_DB_PATH = "data/students.db";
 
+    /** The singleton instance ({@code volatile} for double-checked locking). */
     private static volatile StudentManagerImpl instance;
+    /** Ensures the shutdown hook is registered only once. */
     private static final AtomicBoolean SHUTDOWN_HOOK_REGISTERED = new AtomicBoolean();
 
+    /** Connection pool. */
     private final ConnectionFactory connectionFactory;
+    /** Provides the connection of the current unit of work. */
     private final TransactionManager tx;
+    /** Student persistence. */
     private final StudentRepository students;
+    /** Course repository (unknown course codes are created on the fly). */
     private final CourseRepository courses;
+    /** Applies schema migrations. */
     private final SchemaMigrator migrator;
+    /** Retries transient database errors. */
     private final RetryPolicy retryPolicy;
+    /** Many readers or one writer. */
     private final ReadWriteLock lock = new ReentrantReadWriteLock(true);
+    /** Registered observers. */
     private final List<StudentEventListener> listeners = new CopyOnWriteArrayList<>();
+    /** Whether the pool/manager has been closed. */
     private final AtomicBoolean closed = new AtomicBoolean();
 
     // ================================================================== construction / singleton
 
+    /**
+     * Creates the manager and migrates the schema.
+     *
+     * @param connectionFactory source of connections
+     * @param retryPolicy       retry policy for transient errors
+     */
     private StudentManagerImpl(ConnectionFactory connectionFactory, RetryPolicy retryPolicy) {
         this.connectionFactory = connectionFactory;
         this.retryPolicy = retryPolicy;
@@ -162,6 +180,12 @@ public final class StudentManagerImpl implements StudentManager {
         return instance != null;
     }
 
+    /**
+     * Creates the pool and the manager; closes the pool if start-up fails.
+     *
+     * @param config database settings
+     * @return the manager
+     */
     private static StudentManagerImpl create(DatabaseConfig config) {
         ConnectionFactory factory = new PooledConnectionFactory(config);
         try {
@@ -174,6 +198,11 @@ public final class StudentManagerImpl implements StudentManager {
         }
     }
 
+    /**
+     * Configuration for the default database file (creating its folder).
+     *
+     * @return the configuration
+     */
     private static DatabaseConfig defaultConfig() {
         Path file = Path.of(System.getProperty(DB_PATH_PROPERTY, DEFAULT_DB_PATH));
         try {
@@ -186,6 +215,7 @@ public final class StudentManagerImpl implements StudentManager {
         return DatabaseConfig.sqliteFile(file);
     }
 
+    /** Registers (once) a JVM shutdown hook that closes the database. */
     private static void registerShutdownHook() {
         if (SHUTDOWN_HOOK_REGISTERED.compareAndSet(false, true)) {
             Runtime.getRuntime().addShutdownHook(new Thread(() -> {
@@ -233,6 +263,14 @@ public final class StudentManagerImpl implements StudentManager {
 
     // ================================================================== locking + transaction helpers
 
+    /**
+     * Runs read-only work under the read lock, with retry.
+     *
+     * @param operation description
+     * @param work      the work
+     * @param <T>       result type
+     * @return the result
+     */
     private <T> T read(String operation, SqlWork<T> work) {
         ensureOpen();
         Lock r = lock.readLock();
@@ -244,6 +282,14 @@ public final class StudentManagerImpl implements StudentManager {
         }
     }
 
+    /**
+     * Runs work in a transaction under the write lock, with retry and logging.
+     *
+     * @param operation description
+     * @param work      the work
+     * @param <T>       result type
+     * @return the result
+     */
     private <T> T write(String operation, SqlWork<T> work) {
         ensureOpen();
         Lock w = lock.writeLock();
@@ -261,12 +307,22 @@ public final class StudentManagerImpl implements StudentManager {
         }
     }
 
+    /**
+     * Fails if the manager was shut down.
+     *
+     * @throws DatabaseConnectionException if closed
+     */
     private void ensureOpen() {
         if (closed.get()) {
             throw new DatabaseConnectionException("StudentManager has been shut down", null);
         }
     }
 
+    /**
+     * Notifies all listeners; a failing listener is logged and skipped.
+     *
+     * @param event the event
+     */
     private void fire(StudentEvent event) {
         for (StudentEventListener l : listeners) {
             try {

@@ -16,15 +16,18 @@ import java.util.logging.Logger;
  * <ul>
  *     <li>{@link #inTransaction(SqlWork)}: auto-commit off, commit on success, rollback on any
  *     exception. A nested call joins the outer transaction.</li>
- *     <li>{@link #withConnection(SqlWork)}: plain auto-commit connection for reads.</li>
+ *     <li>{@link #withConnection(String, SqlWork)}: plain auto-commit connection for reads.</li>
  * </ul>
  * {@link SQLException}s are translated with {@link SqlExceptionTranslator}.
  */
 public class TransactionManager {
 
+    /** Logger of this class. */
     private static final Logger LOG = Logger.getLogger(TransactionManager.class.getName());
 
+    /** Connection pool. */
     private final ConnectionFactory connectionFactory;
+    /** Connection bound to the current thread's unit of work. */
     private final ThreadLocal<Connection> current = new ThreadLocal<>();
 
     /**
@@ -105,6 +108,15 @@ public class TransactionManager {
         }
     }
 
+    /**
+     * Runs work on an existing connection, translating SQL errors.
+     *
+     * @param operation description
+     * @param work      the work
+     * @param c         connection of the current unit of work
+     * @param <T>       result type
+     * @return the result
+     */
     private static <T> T run(String operation, SqlWork<T> work, Connection c) {
         try {
             return work.execute(c);
@@ -145,6 +157,12 @@ public class TransactionManager {
         return connectionFactory;
     }
 
+    /**
+     * Rolls back, logging (not throwing) a failure of the rollback itself.
+     *
+     * @param c         the connection
+     * @param operation description for the log
+     */
     private static void rollback(Connection c, String operation) {
         try {
             c.rollback();

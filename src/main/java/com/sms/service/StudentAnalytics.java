@@ -22,6 +22,7 @@ import java.util.stream.Collectors;
  */
 public final class StudentAnalytics {
 
+    /** Utility class - not instantiable. */
     private StudentAnalytics() {
     }
 
@@ -136,6 +137,14 @@ public final class StudentAnalytics {
         return averageBy(students, s -> s.getEnrollmentDate().getYear());
     }
 
+    /**
+     * Average grade grouped by a key, sorted by key.
+     *
+     * @param students students
+     * @param key      grouping function
+     * @param <K>      key type
+     * @return key → average
+     */
     private static <K extends Comparable<K>> Map<K, Double> averageBy(Collection<Student> students,
                                                                      Function<Student, K> key) {
         return students.stream().collect(Collectors.groupingBy(key, TreeMap::new,

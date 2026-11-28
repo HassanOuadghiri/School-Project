@@ -14,18 +14,26 @@ import java.util.Optional;
  * Read-only: editing happens through the update dialog.
  */
 public class StudentTableModel extends AbstractTableModel {
+    /** Creates an empty model. */
+    public StudentTableModel() {
+    }
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
 
     /** Column index of the grade (used to install the colour renderer). */
     public static final int GRADE_COLUMN = 3;
 
+    /** Column headers. */
     private static final String[] COLUMNS = {"Student ID", "Name", "Age", "Grade", "Letter", "GPA", "Enrolled", "Courses"};
+    /** Column classes (used for alignment and renderers). */
     private static final Class<?>[] TYPES = {String.class, String.class, Integer.class, Double.class, String.class,
             Double.class, LocalDate.class, String.class};
+    /** Sort field per column ({@code null} = not sortable). */
     private static final StudentSortField[] SORT_FIELDS = {StudentSortField.ID, StudentSortField.NAME, StudentSortField.AGE,
             StudentSortField.GRADE, StudentSortField.GRADE, StudentSortField.GRADE, StudentSortField.ENROLLMENT_DATE, null};
 
+    /** Current rows. */
     private transient List<Student> rows = new ArrayList<>();
 
     /**

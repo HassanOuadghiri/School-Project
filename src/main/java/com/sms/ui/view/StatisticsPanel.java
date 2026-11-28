@@ -32,18 +32,30 @@ import java.util.stream.Collectors;
  */
 public final class StatisticsPanel extends JPanel {
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
 
+    /** Filter mode selector. */
     private final JComboBox<AverageFilter.Mode> mode = new JComboBox<>(AverageFilter.Mode.values());
+    /** Course codes offered by the course filter. */
     private final DefaultComboBoxModel<String> courseModel = new DefaultComboBoxModel<>();
+    /** Course filter. */
     private final JComboBox<String> course = new JComboBox<>(courseModel);
+    /** Start of the enrollment date range. */
     private final DatePicker from = new DatePicker(null, null);
+    /** End of the enrollment date range. */
     private final DatePicker to = new DatePicker(null, null);
+    /** "Calculate Average" button. */
     private final JButton calculate = new JButton("Calculate Average");
+    /** Dedicated label showing the calculated average. */
     private final JLabel averageLabel = new JLabel("–", SwingConstants.CENTER);
+    /** Median, min, max, standard deviation and letter distribution. */
     private final JLabel detailsLabel = new JLabel("Press \"Calculate Average\" to compute statistics.", SwingConstants.CENTER);
+    /** Chart selector. */
     private final JComboBox<SmsCharts.Kind> chartKind = new JComboBox<>(SmsCharts.Kind.values());
+    /** JFreeChart panel. */
     private final ChartPanel chartPanel;
+    /** Students shown in the chart. */
     private transient List<Student> chartData = List.of();
 
     /**
@@ -94,6 +106,7 @@ public final class StatisticsPanel extends JPanel {
         add(chartBox, BorderLayout.CENTER);
     }
 
+    /** Enables only the filter controls relevant for the selected mode. */
     private void updateFilterState() {
         AverageFilter.Mode m = (AverageFilter.Mode) mode.getSelectedItem();
         course.setEnabled(m == AverageFilter.Mode.COURSE);
@@ -188,6 +201,7 @@ public final class StatisticsPanel extends JPanel {
         redrawChart();
     }
 
+    /** Recreates the chart for the selected kind. */
     private void redrawChart() {
         chartPanel.setChart(SmsCharts.create((SmsCharts.Kind) chartKind.getSelectedItem(), chartData));
     }

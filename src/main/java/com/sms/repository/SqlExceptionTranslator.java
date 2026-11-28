@@ -29,6 +29,7 @@ public final class SqlExceptionTranslator {
     /** SQLite primary result code: constraint violation. */
     static final int SQLITE_CONSTRAINT = 19;
 
+    /** Utility class - not instantiable. */
     private SqlExceptionTranslator() {
     }
 

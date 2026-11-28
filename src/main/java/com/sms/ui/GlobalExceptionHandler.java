@@ -13,13 +13,17 @@ import java.util.logging.Logger;
  */
 public class GlobalExceptionHandler implements Thread.UncaughtExceptionHandler {
 
+    /** Logger of this class. */
     private static final Logger LOG = Logger.getLogger(GlobalExceptionHandler.class.getName());
 
     /** Minimum time between two user notifications. */
     public static final long NOTIFY_INTERVAL_MS = 2000;
 
+    /** Shows an error to the user; may be {@code null}. */
     private final BiConsumer<String, Throwable> notifier;
+    /** Time (ms) of the last user notification, for rate limiting. */
     private final AtomicLong lastNotification = new AtomicLong();
+    /** Number of exceptions handled. */
     private final AtomicLong handled = new AtomicLong();
 
     /**

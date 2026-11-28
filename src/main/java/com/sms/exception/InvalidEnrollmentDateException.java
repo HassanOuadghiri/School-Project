@@ -5,6 +5,7 @@ package com.sms.exception;
  */
 public class InvalidEnrollmentDateException extends ValidationException {
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
 
     /**

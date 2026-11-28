@@ -85,34 +85,59 @@ import java.util.function.Function;
  */
 public final class MainFrame extends JFrame implements StudentView {
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
+    /** Date format used in the table. */
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd MMM yyyy");
     /** Background refresh period. */
     public static final int REFRESH_INTERVAL_MS = 30_000;
 
+    /** Controller receiving the user actions (set by {@link #bind}). */
     private transient StudentController controller;
 
+    /** Input form for new students. */
     private final StudentFormPanel form = new StudentFormPanel(false);
+    /** Rows of the student table. */
     private final StudentTableModel tableModel = new StudentTableModel();
+    /** Student table. */
     private final JTable table = new JTable(tableModel);
+    /** Details of the selected student. */
     private final JTextArea details = new JTextArea(7, 40);
+    /** Live search input. */
     private final JTextField searchField = new JTextField(24);
+    /** Shows "Page x of y". */
     private final JLabel pageLabel = new JLabel("Page 1 of 1");
+    /** Go to the first page. */
     private final JButton firstPage = new JButton("«");
+    /** Go to the previous page. */
     private final JButton prevPage = new JButton("‹ Prev");
+    /** Go to the next page. */
     private final JButton nextPage = new JButton("Next ›");
+    /** Go to the last page. */
     private final JButton lastPage = new JButton("»");
+    /** Rows-per-page selector. */
     private final JComboBox<Integer> pageSize = new JComboBox<>(StudentController.PAGE_SIZES.toArray(new Integer[0]));
+    /** Status message. */
     private final JLabel statusLabel = new JLabel("Ready");
+    /** Number of students / matches. */
     private final JLabel countLabel = new JLabel(" ");
+    /** Indeterminate progress bar shown while background work runs. */
     private final JProgressBar progress = new JProgressBar();
+    /** Output tabs. */
     private final JTabbedPane tabs = new JTabbedPane();
+    /** Statistics and charts tab. */
     private final StatisticsPanel statistics = new StatisticsPanel();
+    /** Activity log tab. */
     private final LogPanel logPanel = new LogPanel();
+    /** Delays the live search until the user pauses typing. */
     private final Timer searchDebounce;
+    /** Periodic background refresh of the table. */
     private final Timer refreshTimer;
+    /** Open course manager dialog, if any. */
     private transient CourseManagerDialog courseDialog;
+    /** Latest course list (for the course dialog). */
     private transient List<Course> courses = List.of();
+    /** Number of running background operations (progress bar visible while &gt; 0). */
     private int busyCount;
 
     /**
@@ -184,6 +209,14 @@ public final class MainFrame extends JFrame implements StudentView {
 
     // ================================================================== construction
 
+    /**
+     * Creates a Swing action that forwards to the controller.
+     *
+     * @param name    action text
+     * @param tooltip tooltip
+     * @param body    controller call
+     * @return the action
+     */
     private Action action(String name, String tooltip, Consumer<StudentController> body) {
         Action a = new AbstractAction(name) {
             private static final long serialVersionUID = 1L;
@@ -199,15 +232,28 @@ public final class MainFrame extends JFrame implements StudentView {
         return a;
     }
 
+    /** "Add Student" action. */
     private final transient Action addAction = action("Add Student", "Add the student entered in the form (Ctrl+N)", StudentController::addStudent);
+    /** "Update Student" action. */
     private final transient Action updateAction = action("Update Student", "Edit the selected student (Ctrl+U or double-click)", StudentController::updateStudent);
+    /** "Remove Student" action. */
     private final transient Action removeAction = action("Remove Student", "Remove the selected student, or search for one (Delete)", StudentController::removeStudent);
+    /** "Display All Students" action. */
     private final transient Action displayAllAction = action("Display All Students", "Show all students, page by page (F5)", StudentController::displayAll);
+    /** "Show History" action. */
     private final transient Action historyAction = action("Show History", "Show earlier versions of the selected student", StudentController::showHistory);
+    /** "Export to CSV" action. */
     private final transient Action exportAction = action("Export to CSV", "Save all students as a CSV file (Ctrl+E)", StudentController::exportCsv);
+    /** "Import from CSV" action. */
     private final transient Action importAction = action("Import from CSV", "Load students from a CSV file (Ctrl+I)", StudentController::importCsv);
+    /** "Back up Database" action. */
     private final transient Action backupAction = action("Back up Database", "Save a copy of the database", StudentController::backupDatabase);
 
+    /**
+     * Builds the menu bar.
+     *
+     * @return the menu bar
+     */
     private JMenuBar buildMenuBar() {
         JMenuBar bar = new JMenuBar();
         JMenu file = new JMenu("File");
@@ -275,6 +321,11 @@ public final class MainFrame extends JFrame implements StudentView {
         return bar;
     }
 
+    /**
+     * Builds the tool bar with file actions and the live search field.
+     *
+     * @return the tool bar
+     */
     private JToolBar buildToolBar() {
         JToolBar tb = new JToolBar();
         tb.setFloatable(false);
@@ -310,6 +361,11 @@ public final class MainFrame extends JFrame implements StudentView {
         return tb;
     }
 
+    /**
+     * Builds the input panel: the student form plus the action buttons.
+     *
+     * @return the panel
+     */
     private JComponent buildInputPanel() {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBorder(BorderFactory.createTitledBorder("Student details"));
@@ -342,6 +398,11 @@ public final class MainFrame extends JFrame implements StudentView {
         return panel;
     }
 
+    /**
+     * Builds the tabbed output panel (students table, statistics/charts, log).
+     *
+     * @return the tabbed pane
+     */
     private JComponent buildOutputPanel() {
         // --- students tab: table + pagination + details
         table.setAutoCreateRowSorter(false); // sorting is done in the database (all pages)
@@ -462,6 +523,11 @@ public final class MainFrame extends JFrame implements StudentView {
         return tabs;
     }
 
+    /**
+     * Builds the status bar (message, record count, progress indicator).
+     *
+     * @return the status bar
+     */
     private JComponent buildStatusBar() {
         JPanel bar = new JPanel(new BorderLayout(8, 0));
         bar.setBorder(BorderFactory.createCompoundBorder(
@@ -478,6 +544,7 @@ public final class MainFrame extends JFrame implements StudentView {
         return bar;
     }
 
+    /** Installs the keyboard shortcuts listed in Help → Keyboard Shortcuts. */
     private void installShortcuts() {
         JComponent root = getRootPane();
         bindKey(root, KeyStroke.getKeyStroke(KeyEvent.VK_N, KeyEvent.CTRL_DOWN_MASK), "add", addAction);
@@ -498,11 +565,20 @@ public final class MainFrame extends JFrame implements StudentView {
         table.getActionMap().put("remove", removeAction);
     }
 
+    /**
+     * Binds a window-wide keyboard shortcut.
+     *
+     * @param c      component whose input map is used
+     * @param key    key stroke
+     * @param name   action key
+     * @param action action to run
+     */
     private static void bindKey(JComponent c, KeyStroke key, String name, Action action) {
         c.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(key, name);
         c.getActionMap().put(name, action);
     }
 
+    /** Shows {@link Student#displayInfo()} of the selected row in the details pane. */
     private void showSelectedDetails() {
         int row = table.getSelectedRow();
         if (row < 0) {
@@ -514,6 +590,7 @@ public final class MainFrame extends JFrame implements StudentView {
         details.setCaretPosition(0);
     }
 
+    /** Opens (or brings to front) the course catalogue dialog. */
     private void openCourseManager() {
         if (controller == null) {
             return;
@@ -549,6 +626,7 @@ public final class MainFrame extends JFrame implements StudentView {
         tabs.setTitleAt(0, "Students (" + page.totalItems() + ")");
     }
 
+    /** Shows ▲/▼ next to the column the table is sorted by. */
     private void updateHeaderArrows() {
         if (controller == null) {
             return;

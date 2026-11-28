@@ -27,6 +27,7 @@ package com.sms.exception;
  */
 public class StudentManagementException extends RuntimeException {
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
 
     /**

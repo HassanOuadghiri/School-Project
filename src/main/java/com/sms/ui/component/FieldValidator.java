@@ -20,13 +20,27 @@ public final class FieldValidator {
     /** Border colour for invalid input. */
     public static final Color ERROR_COLOR = new Color(0xD32F2F);
 
+    /** The validated field. */
     private final JTextComponent field;
+    /** Validation rule applied to the text. */
     private final Predicate<String> rule;
+    /** Tooltip shown while valid. */
     private final String hint;
+    /** Tooltip shown while invalid. */
     private final String errorText;
+    /** Original border of the field. */
     private final Border normalBorder;
+    /** Red border used while invalid. */
     private final Border errorBorder;
 
+    /**
+     * Creates a validator; use {@link #attach}.
+     *
+     * @param field     the field
+     * @param rule      validation rule
+     * @param hint      tooltip while valid
+     * @param errorText tooltip while invalid
+     */
     private FieldValidator(JTextComponent field, Predicate<String> rule, String hint, String errorText) {
         this.field = field;
         this.rule = rule;

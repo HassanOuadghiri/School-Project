@@ -26,11 +26,16 @@ import java.util.logging.Logger;
  */
 public class CachingStudentManager extends StudentManagerDecorator {
 
+    /** Logger of this class. */
     private static final Logger LOG = Logger.getLogger(CachingStudentManager.class.getName());
 
+    /** Cached values by key (e.g. {@code all:NAME:true}, {@code count}). */
     private final Map<String, Object> cache = new ConcurrentHashMap<>();
+    /** Number of reads answered from the cache. */
     private final AtomicLong hits = new AtomicLong();
+    /** Number of reads that had to go to the delegate. */
     private final AtomicLong misses = new AtomicLong();
+    /** Observer registered on the delegate; clears the cache on every change. */
     private final StudentEventListener invalidator = event -> invalidate();
 
     /**
@@ -71,6 +76,14 @@ public class CachingStudentManager extends StudentManagerDecorator {
         return misses.get();
     }
 
+    /**
+     * Returns the cached value for a key, loading and storing it on a miss.
+     *
+     * @param key    cache key
+     * @param loader loads the value on a miss
+     * @param <T>    value type
+     * @return the cached or freshly loaded value
+     */
     @SuppressWarnings("unchecked")
     private <T> T cached(String key, Supplier<T> loader) {
         Object value = cache.get(key);
@@ -84,6 +97,12 @@ public class CachingStudentManager extends StudentManagerDecorator {
         return loaded;
     }
 
+    /**
+     * Copies every student so callers cannot modify cached instances.
+     *
+     * @param list cached list
+     * @return independent copies
+     */
     private static ArrayList<Student> deepCopy(List<Student> list) {
         ArrayList<Student> copy = new ArrayList<>(list.size());
         list.forEach(s -> copy.add(s.copy()));

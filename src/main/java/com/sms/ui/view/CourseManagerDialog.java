@@ -32,12 +32,18 @@ import java.util.function.Consumer;
  */
 public final class CourseManagerDialog extends JDialog {
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
 
+    /** Rows of the course table. */
     private final CourseTableModel model = new CourseTableModel();
+    /** Table listing all courses. */
     private final JTable table = new JTable(model);
+    /** Course code input. */
     private final JTextField code = new JTextField(8);
+    /** Course name input. */
     private final JTextField name = new JTextField(20);
+    /** Credits input (1-30). */
     private final JSpinner credits = new JSpinner(new SpinnerNumberModel(5, 1, 30, 1));
 
     /**
@@ -125,14 +131,31 @@ public final class CourseManagerDialog extends JDialog {
 
     /** Table model for courses. */
     private static final class CourseTableModel extends AbstractTableModel {
+        /** Creates an empty model. */
+        CourseTableModel() {
+        }
+
+        /** Serialization version identifier. */
         private static final long serialVersionUID = 1L;
+        /** Courses shown in the table. */
         private transient List<Course> rows = new ArrayList<>();
 
+        /**
+         * Replaces all rows.
+         *
+         * @param courses new rows
+         */
         void setCourses(List<Course> courses) {
             rows = new ArrayList<>(courses);
             fireTableDataChanged();
         }
 
+        /**
+         * Returns the course in a row.
+         *
+         * @param row model row
+         * @return the course
+         */
         Course get(int row) {
             return rows.get(row);
         }

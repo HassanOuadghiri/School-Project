@@ -35,6 +35,13 @@ public enum GradeScale {
     /** Grade points on the 4.0 scale. */
     private final double points;
 
+    /**
+     * Creates a scale entry.
+     *
+     * @param letter            letter grade
+     * @param minimumPercentage lowest percentage for the letter
+     * @param points            grade points
+     */
     GradeScale(String letter, double minimumPercentage, double points) {
         this.letter = letter;
         this.minimumPercentage = minimumPercentage;

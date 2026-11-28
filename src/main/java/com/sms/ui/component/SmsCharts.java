@@ -35,8 +35,14 @@ public final class SmsCharts {
         /** Average grade per enrollment year (trend over time). */
         AVERAGE_OVER_TIME("Average grade over time (by enrollment year)");
 
+        /** Text shown in combo boxes. */
         private final String label;
 
+        /**
+         * Creates a chart kind.
+         *
+         * @param label text shown in the chart selector
+         */
         Kind(String label) {
             this.label = label;
         }
@@ -47,9 +53,12 @@ public final class SmsCharts {
         }
     }
 
+    /** Main chart colour. */
     private static final Color PRIMARY = new Color(0x1E88E5);
+    /** Secondary chart colour. */
     private static final Color ACCENT = new Color(0x43A047);
 
+    /** Utility class - not instantiable. */
     private SmsCharts() {
     }
 
@@ -90,6 +99,17 @@ public final class SmsCharts {
         return ds;
     }
 
+    /**
+     * Creates a styled bar chart.
+     *
+     * @param title    chart title
+     * @param x        domain axis label
+     * @param y        range axis label
+     * @param ds       data
+     * @param color    bar colour
+     * @param integers whether the range axis shows whole numbers only
+     * @return the chart
+     */
     private static JFreeChart bar(String title, String x, String y, DefaultCategoryDataset ds, Color color, boolean integers) {
         JFreeChart chart = ChartFactory.createBarChart(title, x, y, ds, PlotOrientation.VERTICAL, false, true, false);
         CategoryPlot plot = chart.getCategoryPlot();
@@ -109,6 +129,13 @@ public final class SmsCharts {
         return chart;
     }
 
+    /**
+     * Creates a styled line chart.
+     *
+     * @param title chart title
+     * @param ds    data
+     * @return the chart
+     */
     private static JFreeChart line(String title, DefaultCategoryDataset ds) {
         JFreeChart chart = ChartFactory.createLineChart(title, "Enrollment year", "Average grade", ds,
                 PlotOrientation.VERTICAL, false, true, false);
@@ -122,6 +149,11 @@ public final class SmsCharts {
         return chart;
     }
 
+    /**
+     * Applies the common chart style.
+     *
+     * @param plot the plot
+     */
     private static void style(CategoryPlot plot) {
         plot.setBackgroundPaint(Color.WHITE);
         plot.setRangeGridlinePaint(new Color(0xDDDDDD));

@@ -20,6 +20,7 @@ import java.util.logging.Logger;
  */
 public final class SampleDataSeeder {
 
+    /** Logger of this class. */
     private static final Logger LOG = Logger.getLogger(SampleDataSeeder.class.getName());
 
     /** Number of students created by {@link #seedIfEmpty(StudentManager)}. */
@@ -27,6 +28,7 @@ public final class SampleDataSeeder {
     /** Number of demo courses. */
     public static final int COURSE_COUNT = 8;
 
+    /** Demo course catalogue. */
     private static final List<Course> COURSES = List.of(
             new Course("CS101", "Introduction to Programming", 6),
             new Course("CS201", "Object-Oriented Programming in Java", 6),
@@ -37,13 +39,16 @@ public final class SampleDataSeeder {
             new Course("ENG110", "Academic Writing", 3),
             new Course("BUS150", "Introduction to Economics", 4));
 
+    /** First names used for demo students. */
     private static final String[] FIRST = {"Emma", "Liam", "Olivia", "Noah", "Amelia", "Lucas", "Sofia", "Adam",
             "Yasmine", "Omar", "Chloe", "Mateo", "Hana", "Youssef", "Julia", "Ethan", "Lina", "Karim", "Maya", "Elias",
             "Zofia", "Jakub", "Anne-Marie", "Jean-Luc", "Aisha", "Hugo", "Ines", "Leon", "Sara", "David"};
+    /** Last names used for demo students. */
     private static final String[] LAST = {"Martin", "Kowalski", "Bennani", "Garcia", "Schmidt", "Nowak", "Dubois",
             "Rossi", "El Amrani", "Johnson", "Van Dijk", "Silva", "Novak", "Haddad", "Lewandowski", "Moreau", "Fischer",
             "Alaoui", "Brown", "Wisniewska", "Costa", "Larsen", "Smith-Jones", "Petrov", "Idrissi"};
 
+    /** Utility class - not instantiable. */
     private SampleDataSeeder() {
     }
 
@@ -113,10 +118,22 @@ public final class SampleDataSeeder {
         return students.size();
     }
 
+    /**
+     * Keeps generated grades in a realistic range (35-100).
+     *
+     * @param v value
+     * @return clamped value
+     */
     private static double clamp(double v) {
         return Math.max(35, Math.min(100, v));
     }
 
+    /**
+     * Rounds to two decimals.
+     *
+     * @param v value
+     * @return rounded value
+     */
     private static double round2(double v) {
         return BigDecimal.valueOf(v).setScale(2, RoundingMode.HALF_UP).doubleValue();
     }

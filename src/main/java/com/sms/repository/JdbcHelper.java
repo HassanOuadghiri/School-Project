@@ -18,7 +18,9 @@ import java.util.function.Function;
  */
 public class JdbcHelper {
 
+    /** Provides the connection of the current unit of work. */
     private final TransactionManager tx;
+    /** Timeout applied to each statement. */
     private final int queryTimeoutSeconds;
 
     /**
@@ -110,6 +112,14 @@ public class JdbcHelper {
         }
     }
 
+    /**
+     * Prepares a statement on the current connection with timeout and parameters.
+     *
+     * @param sql    SQL text
+     * @param params parameter values
+     * @return the prepared statement (caller closes it)
+     * @throws SQLException on errors
+     */
     private PreparedStatement prepare(String sql, Object... params) throws SQLException {
         PreparedStatement ps = tx.currentConnection().prepareStatement(sql);
         try {
@@ -122,6 +132,13 @@ public class JdbcHelper {
         }
     }
 
+    /**
+     * Binds parameters; {@link java.time.LocalDate} values are stored as ISO text.
+     *
+     * @param ps     statement
+     * @param params values ({@code null} becomes SQL NULL)
+     * @throws SQLException on binding errors
+     */
     private static void bind(PreparedStatement ps, Object... params) throws SQLException {
         for (int i = 0; i < params.length; i++) {
             Object p = params[i];

@@ -49,6 +49,7 @@ public final class StudentValidator {
     /** Course code such as CS101, MATH-201 or BIO220L. */
     private static final Pattern COURSE_PATTERN = Pattern.compile("^[A-Z]{2,6}-?[0-9]{2,4}[A-Z]?$");
 
+    /** Utility class - not instantiable. */
     private StudentValidator() {
         // utility class
     }

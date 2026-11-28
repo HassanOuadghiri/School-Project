@@ -40,6 +40,7 @@ import java.util.logging.Logger;
  */
 public class StudentController implements StudentEventListener {
 
+    /** Logger of this class. */
     private static final Logger LOG = Logger.getLogger(StudentController.class.getName());
 
     /** Page sizes offered by the view. */
@@ -47,16 +48,26 @@ public class StudentController implements StudentEventListener {
     /** Default page size. */
     public static final int DEFAULT_PAGE_SIZE = 25;
 
+    /** The model (service). */
     private final StudentManager manager;
+    /** The view. */
     private final StudentView view;
+    /** Runs work in the background. */
     private final TaskRunner runner;
+    /** Creates students from form data. */
     private final StudentFactory factory;
 
+    /** Current 0-based page. */
     private int pageIndex;
+    /** Rows per page. */
     private int pageSize = DEFAULT_PAGE_SIZE;
+    /** Number of pages of the last loaded page. */
     private int totalPages = 1;
+    /** Current sort field. */
     private StudentSortField sortField = StudentSortField.NAME;
+    /** Sort direction. */
     private boolean ascending = true;
+    /** Active search text, {@code null} while browsing pages. */
     private String searchQuery;
     /** Incremented per search so results of an outdated (slower) search are discarded. */
     private final AtomicInteger searchSequence = new AtomicInteger();
@@ -136,6 +147,7 @@ public class StudentController implements StudentEventListener {
         refreshChart();
     }
 
+    /** Loads the current page in the background. */
     private void loadPage() {
         int requested = pageIndex;
         run("Loading students", () -> manager.getPage(requested, pageSize, sortField, ascending), page -> {
@@ -236,6 +248,11 @@ public class StudentController implements StudentEventListener {
         runSearch(searchQuery);
     }
 
+    /**
+     * Runs a search in the background; outdated results are dropped.
+     *
+     * @param query search text
+     */
     private void runSearch(String query) {
         int seq = searchSequence.incrementAndGet();
         StudentSortField field = sortField;
@@ -476,32 +493,56 @@ public class StudentController implements StudentEventListener {
 
     // ================================================================== state (for the view and tests)
 
-    /** @return current 0-based page index */
+    /**
+     * Returns current 0-based page index.
+     *
+     * @return current 0-based page index
+     */
     public int getPageIndex() {
         return pageIndex;
     }
 
-    /** @return current page size */
+    /**
+     * Returns current page size.
+     *
+     * @return current page size
+     */
     public int getPageSize() {
         return pageSize;
     }
 
-    /** @return number of pages of the last loaded page */
+    /**
+     * Returns number of pages of the last loaded page.
+     *
+     * @return number of pages of the last loaded page
+     */
     public int getTotalPages() {
         return totalPages;
     }
 
-    /** @return current sort field */
+    /**
+     * Returns current sort field.
+     *
+     * @return current sort field
+     */
     public StudentSortField getSortField() {
         return sortField;
     }
 
-    /** @return current sort direction */
+    /**
+     * Returns current sort direction.
+     *
+     * @return current sort direction
+     */
     public boolean isAscending() {
         return ascending;
     }
 
-    /** @return active search query, or empty when browsing */
+    /**
+     * Returns active search query, or empty when browsing.
+     *
+     * @return active search query, or empty when browsing
+     */
     public Optional<String> getSearchQuery() {
         return Optional.ofNullable(searchQuery);
     }
@@ -511,7 +552,11 @@ public class StudentController implements StudentEventListener {
     /**
      * Runs a task with the busy indicator and central error handling.
      *
-     * @param retry action to repeat when the user chooses "Retry" (may be {@code null})
+     * @param description status text
+     * @param task        background work
+     * @param onSuccess   UI callback with the result
+     * @param retry       action to repeat when the user chooses "Retry" (may be {@code null})
+     * @param <T>         result type
      */
     private <T> void run(String description, Callable<T> task, Consumer<T> onSuccess, Runnable retry) {
         view.setBusy(true, description + "…");

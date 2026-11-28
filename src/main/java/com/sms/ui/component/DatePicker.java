@@ -21,13 +21,20 @@ import java.util.function.Consumer;
  */
 public final class DatePicker extends JPanel {
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
+    /** Date format of the text field (ISO). */
     private static final DateTimeFormatter FORMAT = DateTimeFormatter.ISO_LOCAL_DATE;
 
+    /** Editable date text in {@code yyyy-MM-dd}. */
     private final JTextField field = new JTextField(10);
+    /** Opens the calendar popup. */
     private final JButton button = new JButton("▼");
+    /** Latest selectable date, {@code null} for no limit. */
     private final LocalDate maxDate;
+    /** Listeners notified when a date is set. */
     private final transient List<Consumer<LocalDate>> listeners = new ArrayList<>();
+    /** Live validation of the text field. */
     private final transient FieldValidator validator;
 
     /**
@@ -50,6 +57,7 @@ public final class DatePicker extends JPanel {
         add(button, BorderLayout.EAST);
     }
 
+    /** Shows the calendar below the button. */
     private void openPopup() {
         JPopupMenu popup = new JPopupMenu();
         popup.add(new CalendarPanel(getDate().orElse(LocalDate.now()), maxDate, d -> {
@@ -116,7 +124,11 @@ public final class DatePicker extends JPanel {
         validator.markInvalid();
     }
 
-    /** @return the text field (for focus handling) */
+    /**
+     * Returns the text field (for focus handling).
+     *
+     * @return the text field (for focus handling)
+     */
     public JTextField getTextField() {
         return field;
     }

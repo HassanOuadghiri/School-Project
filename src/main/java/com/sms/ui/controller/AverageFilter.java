@@ -26,8 +26,14 @@ public record AverageFilter(Mode mode, String course, LocalDate from, LocalDate 
         /** Students enrolled in a date range. */
         DATE_RANGE("By enrollment date");
 
+        /** Text shown in combo boxes. */
         private final String label;
 
+        /**
+         * Creates a mode.
+         *
+         * @param label text shown in combo boxes
+         */
         Mode(String label) {
             this.label = label;
         }

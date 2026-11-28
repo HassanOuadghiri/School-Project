@@ -37,8 +37,10 @@ public final class StudentCsvMapper {
 
     /** Column names written by the exporter. */
     public static final List<String> HEADER = List.of("studentID", "name", "age", "grade", "enrollmentDate", "courses");
+    /** Columns that must be present in an imported file. */
     private static final List<String> REQUIRED = List.of("name", "age", "grade");
 
+    /** Utility class - not instantiable. */
     private StudentCsvMapper() {
     }
 
@@ -192,6 +194,14 @@ public final class StudentCsvMapper {
         return new ParsedFile(rows, errors);
     }
 
+    /**
+     * Reads a named cell of a record.
+     *
+     * @param fields  record fields
+     * @param columns header name → index
+     * @param name    lower-case column name
+     * @return the trimmed value, empty if the column is absent
+     */
     private static Optional<String> cell(List<String> fields, Map<String, Integer> columns, String name) {
         Integer idx = columns.get(name);
         if (idx == null || idx >= fields.size()) {
@@ -200,6 +210,12 @@ public final class StudentCsvMapper {
         return Optional.of(fields.get(idx).trim());
     }
 
+    /**
+     * Short, user friendly description of an I/O error.
+     *
+     * @param e the error
+     * @return description
+     */
     private static String describe(IOException e) {
         if (e instanceof NoSuchFileException) {
             return "file not found";

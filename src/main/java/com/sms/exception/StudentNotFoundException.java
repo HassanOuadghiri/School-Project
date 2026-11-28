@@ -5,6 +5,7 @@ package com.sms.exception;
  */
 public class StudentNotFoundException extends StudentManagementException {
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
 
     /** The missing ID. */

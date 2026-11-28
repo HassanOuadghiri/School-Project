@@ -44,23 +44,39 @@ import java.util.Locale;
  */
 public final class StudentFormPanel extends JPanel {
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
 
+    /** Student ID input. */
     private final JTextField idField = new JTextField(14);
+    /** Generate the ID automatically on "Add". */
     private final JCheckBox autoId = new JCheckBox("Auto", true);
+    /** Generates an ID immediately. */
     private final JButton generateId = new JButton("New");
+    /** Name input. */
     private final JTextField nameField = new JTextField(18);
+    /** Age spinner limited to 18-100. */
     private final JSpinner ageSpinner = new JSpinner(new SpinnerNumberModel(20, StudentValidator.MIN_AGE, StudentValidator.MAX_AGE, 1));
+    /** Grade slider (whole points). */
     private final JSlider gradeSlider = new JSlider(0, 100, 75);
+    /** Grade with two decimals. */
     private final JFormattedTextField gradeField = new JFormattedTextField();
+    /** Enrollment date picker (not after today). */
     private final DatePicker datePicker = new DatePicker(LocalDate.now(), LocalDate.now());
+    /** Courses offered in the list. */
     private final DefaultListModel<Course> courseModel = new DefaultListModel<>();
+    /** Multi-select list of courses. */
     private final JList<Course> courseList = new JList<>(courseModel);
+    /** Opens the course catalogue. */
     private final JButton manageCourses = new JButton("Manage courses…");
 
+    /** Live validator of the ID field. */
     private final transient FieldValidator idValidator;
+    /** Live validator of the name field. */
     private final transient FieldValidator nameValidator;
+    /** Live validator of the grade field. */
     private final transient FieldValidator gradeValidator;
+    /** Prevents feedback loops while slider and text field update each other. */
     private boolean syncing;
 
     /**
@@ -190,6 +206,14 @@ public final class StudentFormPanel extends JPanel {
         updateIdState();
     }
 
+    /**
+     * Adds a labelled row to the form grid.
+     *
+     * @param grid  grid panel
+     * @param row   row index
+     * @param label label text
+     * @param field input component
+     */
     private static void addRow(JPanel grid, int row, String label, JComponent field) {
         GridBagConstraints l = new GridBagConstraints();
         l.gridx = 0;
@@ -208,6 +232,7 @@ public final class StudentFormPanel extends JPanel {
         grid.add(field, f);
     }
 
+    /** Enables/disables the ID field according to the "Auto" checkbox. */
     private void updateIdState() {
         boolean auto = autoId.isSelected();
         if (idField.isEditable() || auto) {
@@ -219,6 +244,12 @@ public final class StudentFormPanel extends JPanel {
         idValidator.update();
     }
 
+    /**
+     * Live validation rule of the grade field.
+     *
+     * @param text the text
+     * @return {@code true} if it is a valid grade
+     */
     private static boolean isValidGradeText(String text) {
         try {
             return StudentValidator.isValidGrade(parseGrade(text));
@@ -227,6 +258,13 @@ public final class StudentFormPanel extends JPanel {
         }
     }
 
+    /**
+     * Parses grade text ({@code ,} accepted as decimal separator).
+     *
+     * @param text the text
+     * @return the value
+     * @throws NumberFormatException if not a number
+     */
     private static double parseGrade(String text) {
         return Double.parseDouble(text.trim().replace(',', '.'));
     }
@@ -276,6 +314,11 @@ public final class StudentFormPanel extends JPanel {
         selectCourses(s.getCourses());
     }
 
+    /**
+     * Selects courses by code, adding unknown codes to the list.
+     *
+     * @param codes course codes
+     */
     private void selectCourses(List<String> codes) {
         List<Integer> indices = new ArrayList<>();
         for (String code : codes) {
@@ -289,6 +332,12 @@ public final class StudentFormPanel extends JPanel {
         courseList.setSelectedIndices(indices.stream().mapToInt(Integer::intValue).toArray());
     }
 
+    /**
+     * Finds a course in the list model.
+     *
+     * @param code course code
+     * @return index or -1
+     */
     private int indexOfCourse(String code) {
         for (int i = 0; i < courseModel.size(); i++) {
             if (courseModel.get(i).courseCode().equals(code)) {
@@ -368,7 +417,11 @@ public final class StudentFormPanel extends JPanel {
                 && datePicker.getDate().isPresent();
     }
 
-    /** @return the name field (initial focus) */
+    /**
+     * Returns the name field (initial focus).
+     *
+     * @return the name field (initial focus)
+     */
     public JTextField getNameField() {
         return nameField;
     }

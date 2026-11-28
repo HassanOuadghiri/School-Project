@@ -15,7 +15,9 @@ import java.util.function.IntConsumer;
  */
 public class SwingTaskRunner implements TaskRunner {
 
+    /** Number of tasks currently running. */
     private final AtomicInteger running = new AtomicInteger();
+    /** Informed whenever the number of running tasks changes. */
     private final IntConsumer runningListener;
 
     /**

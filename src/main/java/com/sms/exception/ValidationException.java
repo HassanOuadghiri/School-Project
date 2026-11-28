@@ -6,6 +6,7 @@ package com.sms.exception;
  */
 public class ValidationException extends StudentManagementException {
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
 
     /** Name of the field that failed validation (e.g. {@code "age"}). */

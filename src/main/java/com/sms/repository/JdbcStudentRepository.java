@@ -25,10 +25,12 @@ import java.util.stream.Collectors;
  */
 public class JdbcStudentRepository implements StudentRepository {
 
+    /** Student columns selected by every query. */
     private static final String COLUMNS = "s.studentID, s.name, s.age, s.grade, s.enrollmentDate, s.version";
     /** Maximum number of parameters in one IN (...) list (SQLite's default limit is 999). */
     private static final int IN_CHUNK = 500;
 
+    /** Maps a {@code students} row (without enrollments). */
     private static final RowMapper<Student> STUDENT_MAPPER = rs -> {
         String date = rs.getString("enrollmentDate");
         Student s = new Student(rs.getString("studentID"), rs.getString("name"), rs.getInt("age"),
@@ -37,7 +39,9 @@ public class JdbcStudentRepository implements StudentRepository {
         return s;
     };
 
+    /** JDBC helper running statements on the current connection. */
     private final JdbcHelper jdbc;
+    /** Course repository (unknown course codes are created on the fly). */
     private final CourseRepository courses;
 
     /**
@@ -102,7 +106,12 @@ public class JdbcStudentRepository implements StudentRepository {
         return rows > 0;
     }
 
-    /** Rewrites the enrollment rows of a student (delete + batch insert). */
+    /**
+     * Rewrites the enrollment rows of a student (delete + batch insert).
+     *
+     * @param s the student whose enrollments are written
+     * @throws SQLException on errors
+     */
     private void replaceEnrollments(Student s) throws SQLException {
         jdbc.update("DELETE FROM enrollments WHERE studentID = ?", s.getStudentID());
         if (s.getCourses().isEmpty()) {
@@ -209,11 +218,26 @@ public class JdbcStudentRepository implements StudentRepository {
 
     // ------------------------------------------------------------------ helpers
 
+    /**
+     * Reads a nullable REAL column.
+     *
+     * @param rs     result set
+     * @param column 1-based column
+     * @return the value or {@code NaN} for SQL NULL
+     * @throws SQLException on errors
+     */
     private static double nullableDouble(ResultSet rs, int column) throws SQLException {
         double v = rs.getDouble(column);
         return rs.wasNull() ? Double.NaN : v;
     }
 
+    /**
+     * Builds a safe ORDER BY clause from the whitelist.
+     *
+     * @param field     sort field
+     * @param ascending direction
+     * @return ORDER BY expression with the ID as tie-breaker
+     */
     private static String orderBy(StudentSortField field, boolean ascending) {
         String dir = ascending ? "ASC" : "DESC";
         return "s." + field.sqlColumn() + " " + dir + ", s.studentID " + dir;
@@ -229,7 +253,13 @@ public class JdbcStudentRepository implements StudentRepository {
         return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 
-    /** Loads enrollments for all given students with as few queries as possible. */
+    /**
+     * Loads enrollments for all given students with as few queries as possible.
+     *
+     * @param students students loaded without courses
+     * @return the same list, with courses and course grades filled in
+     * @throws SQLException on errors
+     */
     private List<Student> withEnrollments(List<Student> students) throws SQLException {
         if (students.isEmpty()) {
             return students;

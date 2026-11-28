@@ -20,12 +20,15 @@ import java.time.format.DateTimeFormatter;
  */
 public final class LogPanel extends JPanel {
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
 
     /** Oldest lines are dropped beyond this count. */
     public static final int MAX_LINES = 2000;
+    /** Timestamp format of log lines. */
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
+    /** Read-only text area holding the log. */
     private final JTextArea area = new JTextArea();
 
     /**
@@ -60,6 +63,11 @@ public final class LogPanel extends JPanel {
         }
     }
 
+    /**
+     * Appends on the EDT and trims the oldest lines.
+     *
+     * @param line complete line including the timestamp
+     */
     private void appendOnEdt(String line) {
         area.append(line);
         int excess = area.getLineCount() - MAX_LINES;

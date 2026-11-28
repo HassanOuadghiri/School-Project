@@ -13,6 +13,7 @@ import java.util.function.IntPredicate;
  */
 public final class InputFilters {
 
+    /** Utility class - not instantiable. */
     private InputFilters() {
     }
 
@@ -48,8 +49,11 @@ public final class InputFilters {
      * Rejected input produces a short beep as feedback.
      */
     public static final class CharacterFilter extends DocumentFilter {
+        /** Accepted code points. */
         private final IntPredicate allowed;
+        /** Whether input is converted to upper case. */
         private final boolean upperCase;
+        /** Maximum document length. */
         private final int maxLength;
 
         /**
@@ -99,6 +103,7 @@ public final class InputFilters {
             fb.replace(offset, length, cleaned, attrs);
         }
 
+        /** Audible feedback for rejected input (skipped when headless). */
         private static void beep() {
             if (!java.awt.GraphicsEnvironment.isHeadless()) {
                 Toolkit.getDefaultToolkit().beep();

@@ -5,6 +5,7 @@ package com.sms.exception;
  */
 public class InvalidCourseException extends ValidationException {
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
 
     /**

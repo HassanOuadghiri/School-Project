@@ -7,6 +7,7 @@ import java.sql.SQLException;
  */
 public class DatabaseConnectionException extends DataAccessException {
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
 
     /**

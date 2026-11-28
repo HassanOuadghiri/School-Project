@@ -14,6 +14,7 @@ public final class Statistics {
     /** Tukey's fence factor. */
     public static final double IQR_FACTOR = 1.5;
 
+    /** Utility class - not instantiable. */
     private Statistics() {
     }
 

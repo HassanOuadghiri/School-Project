@@ -6,6 +6,7 @@ package com.sms.exception;
  */
 public class StaleStudentException extends StudentManagementException {
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
 
     /**

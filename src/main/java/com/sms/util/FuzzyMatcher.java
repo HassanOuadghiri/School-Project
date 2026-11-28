@@ -9,6 +9,7 @@ import java.util.Locale;
  */
 public final class FuzzyMatcher {
 
+    /** Utility class - not instantiable. */
     private FuzzyMatcher() {
     }
 
@@ -122,6 +123,12 @@ public final class FuzzyMatcher {
         return Math.max(0, 1.0 - (double) d / Math.max(1, q.length()));
     }
 
+    /**
+     * Lower-cases, trims and collapses whitespace.
+     *
+     * @param s text (may be {@code null})
+     * @return normalised text, never {@code null}
+     */
     private static String normalise(String s) {
         return s == null ? "" : String.join(" ", Arrays.asList(s.trim().toLowerCase(Locale.ROOT).split("\\s+")));
     }

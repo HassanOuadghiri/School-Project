@@ -22,13 +22,20 @@ import java.util.function.Consumer;
  */
 public final class CalendarPanel extends JPanel {
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
 
+    /** Shows the displayed month and year. */
     private final JLabel title = new JLabel("", SwingConstants.CENTER);
+    /** Grid holding the weekday headers and day buttons. */
     private final JPanel grid = new JPanel(new GridLayout(0, 7, 2, 2));
+    /** Callback receiving the picked date. */
     private final transient Consumer<LocalDate> onSelect;
+    /** Latest selectable date, {@code null} for no limit. */
     private final LocalDate maxDate;
+    /** Month currently displayed. */
     private YearMonth month;
+    /** Currently selected date (highlighted). */
     private LocalDate selected;
 
     /**
@@ -64,6 +71,14 @@ public final class CalendarPanel extends JPanel {
         showMonth(month);
     }
 
+    /**
+     * Creates a small navigation button.
+     *
+     * @param text    button text
+     * @param tooltip tooltip
+     * @param action  click action
+     * @return the button
+     */
     private JButton navButton(String text, String tooltip, Runnable action) {
         JButton b = new JButton(text);
         b.setToolTipText(tooltip);
@@ -122,12 +137,20 @@ public final class CalendarPanel extends JPanel {
         return true;
     }
 
-    /** @return the displayed month */
+    /**
+     * Returns the displayed month.
+     *
+     * @return the displayed month
+     */
     public YearMonth getMonth() {
         return month;
     }
 
-    /** @return the selected date (may be {@code null}) */
+    /**
+     * Returns the selected date (may be {@code null}).
+     *
+     * @return the selected date (may be {@code null})
+     */
     public LocalDate getSelected() {
         return selected;
     }

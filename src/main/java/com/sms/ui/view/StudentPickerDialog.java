@@ -35,14 +35,22 @@ import java.util.function.Function;
  */
 public final class StudentPickerDialog extends JDialog {
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
 
+    /** Search input. */
     private final JTextField query = new JTextField(24);
+    /** Matches shown in the list. */
     private final DefaultListModel<Student> model = new DefaultListModel<>();
+    /** Matching students. */
     private final JList<Student> list = new JList<>(model);
+    /** Shows the match count or a hint. */
     private final JLabel hint = new JLabel(" ");
+    /** Search function supplied by the controller. */
     private final transient Function<String, List<Student>> search;
+    /** Delays searching until typing pauses. */
     private final Timer debounce;
+    /** Chosen student ID, {@code null} if cancelled. */
     private String chosen;
 
     /**
@@ -123,6 +131,7 @@ public final class StudentPickerDialog extends JDialog {
         runSearch();
     }
 
+    /** Searches in the background and shows the matches. */
     private void runSearch() {
         String q = query.getText();
         hint.setText("Searching…");
@@ -149,6 +158,7 @@ public final class StudentPickerDialog extends JDialog {
         }.execute();
     }
 
+    /** Closes the dialog with the selected student. */
     private void accept() {
         Student s = list.getSelectedValue();
         if (s == null) {

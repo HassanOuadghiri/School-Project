@@ -22,6 +22,7 @@ import java.util.Locale;
  */
 public final class HistoryDialog extends JDialog {
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
 
     /**

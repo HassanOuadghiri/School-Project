@@ -26,11 +26,13 @@ import java.util.logging.Logger;
  */
 public class LoggingStudentManager extends StudentManagerDecorator {
 
+    /** Logger of this class. */
     private static final Logger LOG = Logger.getLogger(LoggingStudentManager.class.getName());
 
     /** Calls slower than this are logged as warnings. */
     public static final long SLOW_CALL_MILLIS = 500;
 
+    /** Metrics per operation name. */
     private final Map<String, OperationStats> metrics = new ConcurrentHashMap<>();
 
     /**
@@ -46,11 +48,25 @@ public class LoggingStudentManager extends StudentManagerDecorator {
 
     /** Thread-safe accumulator. */
     private static final class OperationStats {
+        /** Creates empty statistics. */
+        OperationStats() {
+        }
+
+        /** Number of calls. */
         private final LongAdder calls = new LongAdder();
+        /** Number of calls that threw. */
         private final LongAdder failures = new LongAdder();
+        /** Sum of all call durations in nanoseconds. */
         private final LongAdder totalNanos = new LongAdder();
+        /** Longest call in nanoseconds. */
         private final AtomicLong maxNanos = new AtomicLong();
 
+        /**
+         * Records one call.
+         *
+         * @param nanos  duration in nanoseconds
+         * @param failed whether the call threw
+         */
         void record(long nanos, boolean failed) {
             calls.increment();
             totalNanos.add(nanos);
@@ -60,6 +76,11 @@ public class LoggingStudentManager extends StudentManagerDecorator {
             }
         }
 
+        /**
+         * Creates an immutable snapshot.
+         *
+         * @return the current metric values
+         */
         Metric snapshot() {
             long n = calls.sum();
             return new Metric(n, failures.sum(), n == 0 ? 0 : totalNanos.sum() / 1e6 / n, maxNanos.get() / 1e6);
@@ -75,6 +96,14 @@ public class LoggingStudentManager extends StudentManagerDecorator {
         super(delegate);
     }
 
+    /**
+     * Runs a call, measuring and logging its duration and failures.
+     *
+     * @param operation operation name
+     * @param call      the call
+     * @param <T>       result type
+     * @return the call's result
+     */
     private <T> T timed(String operation, Supplier<T> call) {
         long start = System.nanoTime();
         boolean failed = false;
@@ -96,6 +125,12 @@ public class LoggingStudentManager extends StudentManagerDecorator {
         }
     }
 
+    /**
+     * Variant of {@link #timed} for calls without result.
+     *
+     * @param operation operation name
+     * @param call      the call
+     */
     private void timedVoid(String operation, Runnable call) {
         timed(operation, () -> {
             call.run();

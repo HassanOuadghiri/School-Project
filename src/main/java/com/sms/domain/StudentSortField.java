@@ -26,6 +26,13 @@ public enum StudentSortField {
     /** Comparator for in-memory sorting. */
     private final Comparator<Student> comparator;
 
+    /**
+     * Creates a sort field.
+     *
+     * @param label      text for combo boxes
+     * @param sqlColumn  ORDER BY expression
+     * @param comparator in-memory comparator
+     */
     StudentSortField(String label, String sqlColumn, Comparator<Student> comparator) {
         this.label = label;
         this.sqlColumn = sqlColumn;

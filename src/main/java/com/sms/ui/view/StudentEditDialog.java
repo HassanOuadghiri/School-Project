@@ -26,10 +26,14 @@ import java.util.Optional;
  */
 public final class StudentEditDialog extends JDialog {
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
 
+    /** Form in edit mode (ID read-only). */
     private final StudentFormPanel form = new StudentFormPanel(true);
+    /** Student as loaded from the database. */
     private final transient Student original;
+    /** Edited student, {@code null} if cancelled. */
     private transient Student result;
 
     /**
@@ -68,6 +72,7 @@ public final class StudentEditDialog extends JDialog {
         setLocationRelativeTo(owner);
     }
 
+    /** Validates the form and closes the dialog with the edited student. */
     private void save() {
         StudentFormData d = form.getFormData();
         try {

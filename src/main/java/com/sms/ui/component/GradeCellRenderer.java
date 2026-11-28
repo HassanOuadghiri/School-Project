@@ -13,6 +13,7 @@ import java.util.Locale;
  */
 public final class GradeCellRenderer extends DefaultTableCellRenderer {
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
 
     /** Excellent (≥ 90). */

@@ -12,6 +12,7 @@ import java.util.Locale;
  */
 public final class SqlScriptParser {
 
+    /** Utility class - not instantiable. */
     private SqlScriptParser() {
     }
 
@@ -87,10 +88,22 @@ public final class SqlScriptParser {
         return statements;
     }
 
+    /**
+     * Tells whether the statement being read is a CREATE TRIGGER.
+     *
+     * @param sb statement text so far
+     * @return {@code true} for triggers
+     */
     private static boolean isTriggerStatement(StringBuilder sb) {
         return sb.toString().toUpperCase(Locale.ROOT).replaceAll("\\s+", " ").trim().startsWith("CREATE TRIGGER");
     }
 
+    /**
+     * Adds the trimmed statement unless it is empty.
+     *
+     * @param statements result list
+     * @param sb         statement text
+     */
     private static void addIfNotBlank(List<String> statements, StringBuilder sb) {
         String s = sb.toString().trim();
         if (!s.isEmpty()) {

@@ -7,6 +7,7 @@ package com.sms.exception;
  */
 public class CsvException extends StudentManagementException {
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
 
     /** 1-based line number where the problem was detected, or 0 if not line related. */

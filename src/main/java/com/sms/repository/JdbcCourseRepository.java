@@ -17,9 +17,11 @@ public class JdbcCourseRepository implements CourseRepository {
     /** Credits given to automatically created placeholder courses. */
     public static final int DEFAULT_CREDITS = 5;
 
+    /** Maps a {@code courses} row. */
     private static final RowMapper<Course> MAPPER = rs ->
             new Course(rs.getString("courseCode"), rs.getString("courseName"), rs.getInt("credits"));
 
+    /** JDBC helper running statements on the current connection. */
     private final JdbcHelper jdbc;
 
     /**

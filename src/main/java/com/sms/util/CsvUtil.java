@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
  */
 public final class CsvUtil {
 
+    /** Utility class - not instantiable. */
     private CsvUtil() {
     }
 
@@ -91,6 +92,15 @@ public final class CsvUtil {
         return records;
     }
 
+    /**
+     * Finishes the current record and adds it unless the line was empty.
+     *
+     * @param records     collected records
+     * @param fields      fields of the current record
+     * @param field       the field being built
+     * @param fieldStarted whether any field content was seen on this line
+     * @param lineNumber  line where the record started
+     */
     private static void endRecord(List<CsvRecord> records, List<String> fields, StringBuilder field,
                                   boolean fieldStarted, int lineNumber) {
         if (fieldStarted || !fields.isEmpty()) {

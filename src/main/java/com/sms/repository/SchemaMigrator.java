@@ -29,10 +29,14 @@ import java.util.stream.Collectors;
  */
 public class SchemaMigrator {
 
+    /** Logger of this class. */
     private static final Logger LOG = Logger.getLogger(SchemaMigrator.class.getName());
+    /** Migration file name pattern {@code V<n>__<description>.sql}. */
     private static final Pattern FILE_PATTERN = Pattern.compile("^V(\\d+)__(.+)\\.sql$");
 
+    /** Provides the connection of the current unit of work. */
     private final TransactionManager tx;
+    /** Classpath folder of the vendor's scripts. */
     private final String migrationPath;
 
     /**
@@ -138,6 +142,12 @@ public class SchemaMigrator {
         return list;
     }
 
+    /**
+     * Reads a UTF-8 classpath resource.
+     *
+     * @param resource resource path
+     * @return the content
+     */
     private static String readResource(String resource) {
         InputStream in = SchemaMigrator.class.getClassLoader().getResourceAsStream(resource);
         if (in == null) {

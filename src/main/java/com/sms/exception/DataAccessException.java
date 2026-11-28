@@ -10,6 +10,7 @@ import java.sql.SQLException;
  */
 public class DataAccessException extends StudentManagementException {
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
 
     /** SQLSTATE reported by the driver, may be {@code null}. */

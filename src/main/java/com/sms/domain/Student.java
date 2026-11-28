@@ -87,6 +87,12 @@ public class Student {
         this.courses = cleanCourses(courses);
     }
 
+    /**
+     * Validates, upper-cases and de-duplicates course codes.
+     *
+     * @param courses raw codes (may be {@code null})
+     * @return cleaned list
+     */
     private static ArrayList<String> cleanCourses(Collection<String> courses) {
         ArrayList<String> cleaned = new ArrayList<>();
         if (courses != null) {
@@ -371,11 +377,24 @@ public class Student {
         return round2(weightedPoints / totalWeight);
     }
 
+    /**
+     * Weight of a course (credits; missing or non-positive counts as 1).
+     *
+     * @param code    course code
+     * @param weights credits per course
+     * @return the weight
+     */
     private static double weightOf(String code, Map<String, Integer> weights) {
         Integer w = weights.get(code);
         return w == null || w <= 0 ? 1.0 : w;
     }
 
+    /**
+     * Rounds to two decimals (HALF_UP).
+     *
+     * @param value value
+     * @return rounded value
+     */
     private static double round2(double value) {
         return BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP).doubleValue();
     }
@@ -407,6 +426,12 @@ public class Student {
                 .toString();
     }
 
+    /**
+     * Formats a grade with two decimals.
+     *
+     * @param g grade
+     * @return formatted grade
+     */
     private static String formatGrade(double g) {
         return String.format(java.util.Locale.ROOT, "%.2f", g);
     }
