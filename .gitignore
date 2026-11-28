@@ -21,3 +21,8 @@ exports/
 # OS
 .DS_Store
 Thumbs.db
+
+# SQLite side files (WAL mode)
+*.db-wal
+*.db-shm
+*.db-journal
