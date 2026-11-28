@@ -1,0 +1,47 @@
+// UML class diagram (core classes) - render with: dot -Tpng class-diagram.dot -o class-diagram.png
+digraph classes {
+  graph [rankdir=BT, fontname="Helvetica", fontsize=12, nodesep=0.3, ranksep=0.6, labelloc=t, label="UML class diagram - core classes"];
+  node  [shape=record, fontname="Helvetica", fontsize=9, style=filled, fillcolor="#FFFDE7"];
+  edge  [fontname="Helvetica", fontsize=8];
+
+  Student [fillcolor="#FCE4EC", label="{Student|- studentID : String\l- name : String\l- age : int\l- grade : double\l- enrollmentDate : LocalDate\l- courses : ArrayList\<String\>\l- courseGrades : Map\<String, Double\>\l- version : int\l|+ Student(name, age, grade)\l+ Student(id, name, age, grade, date, courses)\l+ getters / validating setters\l+ addCourse(code) / removeCourse(code)\l+ displayInfo() : String\l+ calculateGPA() : double\l+ calculateGPA(weights) : double\l+ equals(o) / hashCode()\l}"];
+  Course [fillcolor="#FCE4EC", label="{«record» Course|courseCode, courseName, credits\l}"];
+  StudentFactory [fillcolor="#FCE4EC", label="{«Factory» StudentFactory|+ create(...) : Student\l+ fromStrings(...) : Student\l}"];
+  StudentValidator [fillcolor="#FCE4EC", label="{StudentValidator|+ validateName / Age / Grade / ...\l}"];
+  StudentPatch [fillcolor="#FCE4EC", label="{StudentPatch|+ builder()\l+ applyTo(Student) : Student\l}"];
+
+  StudentManager [fillcolor="#E8F5E9", label="{«interface» StudentManager|+ addStudent(Student)\l+ removeStudent(String)\l+ updateStudent(String, Student)\l+ displayAllStudents() : ArrayList\l+ calculateAverageGrade() : double\l+ searchStudents(String) : ArrayList\l+ exportStudentsToCSV(String)\l+ importStudentsFromCSV(String)\l+ patchStudent, getPage, getStatistics,\l   backupDatabase, getHistory, ...\l}"];
+  Impl [fillcolor="#E8F5E9", label="{«Singleton» StudentManagerImpl|- instance : StudentManagerImpl \{static, volatile\}\l- lock : ReentrantReadWriteLock\l- listeners : List\<StudentEventListener\>\l|+ getInstance() \{static\}\l+ initialize(DatabaseConfig) \{static\}\l+ shutdownInstance() \{static\}\l}"];
+  Deco [fillcolor="#E8F5E9", label="{«abstract» StudentManagerDecorator|# delegate : StudentManager\l}"];
+  LogDeco [fillcolor="#E8F5E9", label="{LoggingStudentManager|+ getMetrics()\l+ metricsReport()\l}"];
+  CacheDeco [fillcolor="#E8F5E9", label="{CachingStudentManager|+ invalidate()\l}"];
+  Listener [fillcolor="#E8F5E9", label="{«interface» StudentEventListener|+ onStudentEvent(StudentEvent)\l}"];
+
+  Crud [fillcolor="#FFF8E1", label="{«interface» CrudRepository\<T, ID\>|insert, update, deleteById,\lfindById, findAll, count\l}"];
+  StudentRepo [fillcolor="#FFF8E1", label="{«interface» StudentRepository}"];
+  CourseRepo [fillcolor="#FFF8E1", label="{«interface» CourseRepository}"];
+  JdbcStudent [fillcolor="#FFF8E1", label="{JdbcStudentRepository}"];
+  JdbcCourse [fillcolor="#FFF8E1", label="{JdbcCourseRepository}"];
+  Tx [fillcolor="#FFF8E1", label="{TransactionManager|+ inTransaction(op, SqlWork)\l+ withConnection(op, SqlWork)\l}"];
+  CF [fillcolor="#FFF8E1", label="{«interface» ConnectionFactory}"];
+  Pool [fillcolor="#FFF8E1", label="{PooledConnectionFactory}"];
+  Mig [fillcolor="#FFF8E1", label="{SchemaMigrator|+ migrate()\l}"];
+
+  View [fillcolor="#E3F2FD", label="{«interface» StudentView}"];
+  Frame [fillcolor="#E3F2FD", label="{MainFrame}"];
+  Ctrl [fillcolor="#E3F2FD", label="{StudentController}"];
+
+  edge [arrowhead=empty, style=dashed];
+  Impl -> StudentManager; Deco -> StudentManager; StudentRepo -> Crud; CourseRepo -> Crud;
+  JdbcStudent -> StudentRepo; JdbcCourse -> CourseRepo; Pool -> CF; Frame -> View; Ctrl -> Listener; CacheDeco -> Listener;
+  edge [arrowhead=empty, style=solid];
+  LogDeco -> Deco; CacheDeco -> Deco;
+  edge [arrowhead=vee, style=solid];
+  Deco -> StudentManager [arrowtail=odiamond, dir=both, label="delegate"];
+  Impl -> Listener [arrowtail=odiamond, dir=both, label="*"];
+  Impl -> StudentRepo; Impl -> CourseRepo; Impl -> Tx; Impl -> Mig;
+  Tx -> CF; Ctrl -> View; Ctrl -> StudentManager;
+  edge [arrowhead=vee, style=dashed];
+  StudentFactory -> Student [label="creates"]; Student -> StudentValidator; StudentPatch -> Student;
+  Student -> Course [arrowhead=none, style=solid, label="* enrollments *"];
+}

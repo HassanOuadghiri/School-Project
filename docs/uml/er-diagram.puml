@@ -1,0 +1,51 @@
+@startuml er-diagram
+title Database schema (SQLite, version 4)
+skinparam shadowing false
+skinparam defaultFontName Arial
+hide circle
+entity students {
+  * studentID : TEXT <<PK>>
+  --
+  * name : TEXT NOT NULL
+  age : INTEGER CHECK 18..100
+  grade : REAL CHECK 0..100
+  enrollmentDate : DATE
+  version : INTEGER (V3)
+  updatedAt : TEXT (V3)
+}
+entity courses {
+  * courseCode : TEXT <<PK>>
+  --
+  courseName : TEXT
+  credits : INTEGER CHECK 1..30
+}
+entity enrollments {
+  * studentID : TEXT <<FK, ON DELETE CASCADE>>
+  * courseCode : TEXT <<FK, ON DELETE CASCADE>>
+  --
+  enrollmentGrade : REAL
+}
+entity student_history {
+  * historyID : INTEGER <<PK>>
+  --
+  studentID, name, age, grade,
+  enrollmentDate, version
+  changeType : UPDATE or DELETE
+  changedAt : TEXT
+}
+entity grade_stats {
+  * id : INTEGER = 1
+  --
+  studentCount, averageGrade,
+  minGrade, maxGrade, updatedAt
+}
+entity schema_version {
+  * version : INTEGER <<PK>>
+  --
+  description, appliedAt
+}
+students ||--o{ enrollments
+courses ||--o{ enrollments
+students ..> student_history : triggers\n(update/delete)
+students ..> grade_stats : triggers\n(insert/update/delete)
+@enduml

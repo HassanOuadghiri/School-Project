@@ -1,0 +1,45 @@
+// Database schema - render with: dot -Tpng er-diagram.dot -o er-diagram.png
+digraph er {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=12, labelloc=t, label="Database schema (SQLite, version 4)"];
+  node  [shape=plaintext, fontname="Helvetica", fontsize=9];
+  edge  [fontname="Helvetica", fontsize=8];
+
+  students [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" BGCOLOR="#FFFFFF">
+    <TR><TD BGCOLOR="#90CAF9"><B>students</B></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id"><U>studentID</U> TEXT PK</TD></TR>
+    <TR><TD ALIGN="LEFT">name TEXT NOT NULL</TD></TR>
+    <TR><TD ALIGN="LEFT">age INTEGER CHECK 18..100</TD></TR>
+    <TR><TD ALIGN="LEFT">grade REAL CHECK 0..100</TD></TR>
+    <TR><TD ALIGN="LEFT">enrollmentDate DATE</TD></TR>
+    <TR><TD ALIGN="LEFT">version INTEGER (V3)</TD></TR>
+    <TR><TD ALIGN="LEFT">updatedAt TEXT (V3)</TD></TR></TABLE>>];
+  enrollments [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" BGCOLOR="#FFFFFF">
+    <TR><TD BGCOLOR="#A5D6A7"><B>enrollments</B></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="sid"><U>studentID</U> FK ON DELETE CASCADE</TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="cc"><U>courseCode</U> FK ON DELETE CASCADE</TD></TR>
+    <TR><TD ALIGN="LEFT">enrollmentGrade REAL</TD></TR></TABLE>>];
+  courses [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" BGCOLOR="#FFFFFF">
+    <TR><TD BGCOLOR="#FFE082"><B>courses</B></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="code"><U>courseCode</U> TEXT PK</TD></TR>
+    <TR><TD ALIGN="LEFT">courseName TEXT</TD></TR>
+    <TR><TD ALIGN="LEFT">credits INTEGER CHECK 1..30</TD></TR></TABLE>>];
+  history [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" BGCOLOR="#FFFFFF">
+    <TR><TD BGCOLOR="#CE93D8"><B>student_history</B> (V3)</TD></TR>
+    <TR><TD ALIGN="LEFT"><U>historyID</U> INTEGER PK</TD></TR>
+    <TR><TD ALIGN="LEFT">studentID, name, age, grade, enrollmentDate, version</TD></TR>
+    <TR><TD ALIGN="LEFT">changeType UPDATE | DELETE</TD></TR>
+    <TR><TD ALIGN="LEFT">changedAt TEXT</TD></TR></TABLE>>];
+  stats [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" BGCOLOR="#FFFFFF">
+    <TR><TD BGCOLOR="#FFAB91"><B>grade_stats</B> (V4, 1 row)</TD></TR>
+    <TR><TD ALIGN="LEFT">studentCount, averageGrade,</TD></TR>
+    <TR><TD ALIGN="LEFT">minGrade, maxGrade, updatedAt</TD></TR></TABLE>>];
+  version [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" BGCOLOR="#FFFFFF">
+    <TR><TD BGCOLOR="#B0BEC5"><B>schema_version</B></TD></TR>
+    <TR><TD ALIGN="LEFT"><U>version</U> INTEGER PK</TD></TR>
+    <TR><TD ALIGN="LEFT">description, appliedAt</TD></TR></TABLE>>];
+
+  students:id -> enrollments:sid [arrowhead=crow, arrowtail=tee, dir=both, label="1 : n"];
+  courses:code -> enrollments:cc [arrowhead=crow, arrowtail=tee, dir=both, label="1 : n"];
+  students -> history [style=dashed, label="triggers on\nUPDATE / DELETE"];
+  students -> stats [style=dashed, label="triggers on\nINSERT / UPDATE / DELETE"];
+}

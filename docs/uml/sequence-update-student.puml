@@ -1,0 +1,32 @@
+@startuml sequence-update-student
+title Sequence: "Update Student" with optimistic locking
+skinparam shadowing false
+skinparam defaultFontName Arial
+autonumber
+actor User
+participant MainFrame as View
+participant StudentController as Ctrl
+participant StudentManagerImpl as Impl
+participant JdbcStudentRepository as Repo
+database SQLite
+
+User -> View : double-click row / "Update Student"
+View -> Ctrl : updateStudent(id)
+Ctrl -> Impl : getStudent(id) [background]
+Impl -> Repo : findById(id)
+Repo --> Ctrl : Student (version = n)
+Ctrl -> View : editStudent(student) (modal dialog, pre-filled)
+View --> Ctrl : edited Student (version = n)
+Ctrl -> Impl : updateStudent(id, edited) [background]
+Impl -> Repo : UPDATE ... SET version = version + 1\nWHERE studentID = ? AND version = n
+alt row updated
+  SQLite -> SQLite : trigger archives the old row\ninto student_history
+  Impl -> Ctrl : onStudentEvent(UPDATED)
+  Ctrl -> View : refresh table
+else 0 rows (someone else saved first)
+  Impl --> Ctrl : StaleStudentException (retryable)
+  Ctrl -> View : askRetry("reload and edit again?")
+  View --> Ctrl : Retry
+  Ctrl -> Ctrl : updateStudent(id) again with fresh data
+end
+@enduml

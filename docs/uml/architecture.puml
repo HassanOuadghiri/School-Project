@@ -1,0 +1,48 @@
+@startuml architecture
+title Layered architecture (presentation / service / repository / domain)
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName Arial
+
+package "Presentation (com.sms.ui)" #E3F2FD {
+  [MainFrame\n(View, Swing)] as View
+  [StudentController\n(Controller)] as Ctrl
+  [StudentTableModel /\nStatisticsPanel / dialogs] as Widgets
+  [SwingTaskRunner\n(SwingWorker)] as Runner
+}
+package "Service (com.sms.service)" #E8F5E9 {
+  [LoggingStudentManager\n(Decorator)] as Log
+  [CachingStudentManager\n(Decorator)] as Cache
+  [StudentManagerImpl\n(Singleton)] as Impl
+  [StudentCsvMapper /\nStudentAnalytics] as Helpers
+}
+package "Repository (com.sms.repository)" #FFF8E1 {
+  [TransactionManager] as Tx
+  [JdbcStudentRepository /\nJdbcCourseRepository] as Repos
+  [SchemaMigrator] as Mig
+  [PooledConnectionFactory] as Pool
+}
+package "Domain (com.sms.domain)" #FCE4EC {
+  [Student / Course /\nStudentPatch] as Domain
+  [StudentFactory /\nStudentValidator] as Factory
+}
+database "SQLite\n(data/students.db)" as DB
+
+View --> Ctrl : user actions
+Ctrl --> View : StudentView interface
+View --> Widgets
+Ctrl --> Runner : background tasks
+Ctrl --> Log : StudentManager
+Log --> Cache
+Cache --> Impl
+Impl ..> Ctrl : StudentEvent (Observer)
+Impl --> Helpers
+Impl --> Tx
+Impl --> Repos
+Impl --> Mig
+Repos --> Tx
+Tx --> Pool
+Pool --> DB : JDBC
+Repos ..> Domain
+Ctrl ..> Factory
+@enduml

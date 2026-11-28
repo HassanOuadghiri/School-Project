@@ -1,0 +1,45 @@
+@startuml sequence-add-student
+title Sequence: "Add Student"
+skinparam shadowing false
+skinparam defaultFontName Arial
+autonumber
+actor User
+participant MainFrame as View
+participant StudentController as Ctrl
+participant StudentFactory as F
+participant "SwingWorker\n(SwingTaskRunner)" as W
+participant "Logging/Caching\nDecorators" as Deco
+participant StudentManagerImpl as Impl
+participant TransactionManager as Tx
+participant JdbcStudentRepository as Repo
+database SQLite
+
+User -> View : click "Add Student"
+View -> Ctrl : addStudent()
+Ctrl -> View : getFormData()
+Ctrl -> F : create(id, name, age, grade, date, courses)
+alt invalid input
+  F --> Ctrl : ValidationException(field)
+  Ctrl -> View : highlightInvalidField(field)\nshowError(...)
+else valid
+  F --> Ctrl : Student
+  Ctrl -> View : confirm("Add student ...?")
+  Ctrl -> W : run(task) (UI thread is released)
+  activate W
+  W -> Deco : addStudent(s)
+  Deco -> Impl : addStudent(s)
+  Impl -> Impl : writeLock.lock()
+  Impl -> Tx : inTransaction(work)
+  Tx -> SQLite : setAutoCommit(false)
+  Tx -> Repo : existsById / insert / enrollments (batch)
+  Repo -> SQLite : PreparedStatement INSERT ...
+  SQLite -> SQLite : trigger trg_stats_after_insert
+  Tx -> SQLite : commit()
+  Impl -> Impl : writeLock.unlock()
+  Impl -> Ctrl : onStudentEvent(ADDED) (Observer)
+  Ctrl -> W : refresh page / chart (background)
+  W --> Ctrl : done() on the EDT
+  deactivate W
+  Ctrl -> View : clearForm(), showInfo(...), showStudents(page)
+end
+@enduml

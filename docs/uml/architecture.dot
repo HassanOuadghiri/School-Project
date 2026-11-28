@@ -1,0 +1,52 @@
+// Layered architecture - render with: dot -Tpng architecture.dot -o architecture.png
+digraph architecture {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, nodesep=0.35, ranksep=0.55, labelloc=t,
+         label="Layered architecture (presentation / service / repository / domain)"];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10, fillcolor=white];
+  edge  [fontname="Helvetica", fontsize=9, color="#555555"];
+
+  subgraph cluster_ui {
+    label="Presentation - com.sms.ui (MVC)"; style="rounded,filled"; fillcolor="#E3F2FD"; color="#90CAF9";
+    View   [label="MainFrame\n(View, Swing)"];
+    Ctrl   [label="StudentController\n(Controller)"];
+    Widgets[label="StudentTableModel, StatisticsPanel,\nDatePicker, dialogs"];
+    Runner [label="SwingTaskRunner\n(SwingWorker)"];
+  }
+  subgraph cluster_service {
+    label="Service - com.sms.service"; style="rounded,filled"; fillcolor="#E8F5E9"; color="#A5D6A7";
+    Log   [label="LoggingStudentManager\n<<Decorator>>"];
+    Cache [label="CachingStudentManager\n<<Decorator>>"];
+    Impl  [label="StudentManagerImpl\n<<Singleton>>\nReadWriteLock, RetryPolicy"];
+    Help  [label="StudentCsvMapper,\nStudentAnalytics"];
+  }
+  subgraph cluster_repo {
+    label="Repository - com.sms.repository"; style="rounded,filled"; fillcolor="#FFF8E1"; color="#FFE082";
+    Tx    [label="TransactionManager"];
+    Repos [label="JdbcStudentRepository,\nJdbcCourseRepository"];
+    Mig   [label="SchemaMigrator\n(V1..V4)"];
+    Pool  [label="PooledConnectionFactory"];
+  }
+  subgraph cluster_domain {
+    label="Domain - com.sms.domain"; style="rounded,filled"; fillcolor="#FCE4EC"; color="#F48FB1";
+    Domain  [label="Student, Course,\nStudentPatch"];
+    Factory [label="StudentFactory <<Factory>>,\nStudentValidator"];
+  }
+  DB [label="SQLite\ndata/students.db", shape=cylinder, fillcolor="#ECEFF1"];
+
+  View -> Ctrl  [label="user actions"];
+  Ctrl -> View  [label="StudentView", style=dashed];
+  View -> Widgets;
+  Ctrl -> Runner [label="background work"];
+  Ctrl -> Log   [label="StudentManager"];
+  Log -> Cache -> Impl;
+  Impl -> Ctrl  [label="StudentEvent\n(Observer)", style=dashed, constraint=false];
+  Impl -> Help;
+  Impl -> Tx;
+  Impl -> Repos;
+  Impl -> Mig;
+  Repos -> Tx;
+  Tx -> Pool;
+  Pool -> DB [label="JDBC"];
+  Repos -> Domain [style=dashed];
+  Ctrl -> Factory [style=dashed];
+}

@@ -1,0 +1,122 @@
+@startuml class-diagram
+title Core classes
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+hide empty members
+
+package domain {
+  class Student {
+    - studentID : String
+    - name : String
+    - age : int
+    - grade : double
+    - enrollmentDate : LocalDate
+    - courses : ArrayList<String>
+    - courseGrades : Map<String, Double>
+    - version : int
+    + Student(name, age, grade)
+    + Student(id, name, age, grade, date, courses)
+    + addCourse(code) : boolean
+    + removeCourse(code) : boolean
+    + displayInfo() : String
+    + calculateGPA() : double
+    + calculateGPA(weights) : double
+    + equals(o) / hashCode()
+  }
+  class Course <<record>> {
+    courseCode : String
+    courseName : String
+    credits : int
+  }
+  class StudentFactory <<Factory>> {
+    + create(...) : Student
+    + fromStrings(...) : Student
+  }
+  class StudentValidator <<utility>>
+  class StudentPatch {
+    + applyTo(Student) : Student
+  }
+  enum StudentSortField
+  enum GradeScale
+}
+
+package service {
+  interface StudentManager {
+    + addStudent(Student)
+    + removeStudent(String)
+    + updateStudent(String, Student)
+    + displayAllStudents() : ArrayList<Student>
+    + calculateAverageGrade() : double
+    + searchStudents(String) : ArrayList<Student>
+    + exportStudentsToCSV(String)
+    + importStudentsFromCSV(String)
+    .. extensions ..
+    + patchStudent(...) / getPage(...) / getStatistics(...)
+    + backupDatabase(Path) / getHistory(String)
+    + addStudentListener(StudentEventListener)
+  }
+  class StudentManagerImpl <<Singleton>> {
+    - {static} instance : StudentManagerImpl
+    - lock : ReentrantReadWriteLock
+    + {static} getInstance()
+    + {static} initialize(DatabaseConfig)
+  }
+  abstract class StudentManagerDecorator <<Decorator>> {
+    # delegate : StudentManager
+  }
+  class LoggingStudentManager
+  class CachingStudentManager
+  interface StudentEventListener <<Observer>> {
+    + onStudentEvent(StudentEvent)
+  }
+  class RetryPolicy
+  class StudentCsvMapper
+}
+
+package repository {
+  interface "CrudRepository<T, ID>" as Crud
+  interface StudentRepository
+  interface CourseRepository
+  class JdbcStudentRepository
+  class JdbcCourseRepository
+  class TransactionManager
+  interface ConnectionFactory
+  class PooledConnectionFactory
+  class SchemaMigrator
+}
+
+package ui {
+  interface StudentView
+  class MainFrame
+  class StudentController
+}
+
+StudentManager <|.. StudentManagerImpl
+StudentManager <|.. StudentManagerDecorator
+StudentManagerDecorator <|-- LoggingStudentManager
+StudentManagerDecorator <|-- CachingStudentManager
+StudentManagerDecorator o--> StudentManager : delegate
+StudentEventListener <|.. StudentController
+StudentEventListener <|.. CachingStudentManager
+StudentManagerImpl o--> "*" StudentEventListener
+StudentManagerImpl --> RetryPolicy
+StudentManagerImpl --> StudentCsvMapper
+StudentManagerImpl --> StudentRepository
+StudentManagerImpl --> CourseRepository
+StudentManagerImpl --> TransactionManager
+StudentManagerImpl --> SchemaMigrator
+Crud <|-- StudentRepository
+Crud <|-- CourseRepository
+StudentRepository <|.. JdbcStudentRepository
+CourseRepository <|.. JdbcCourseRepository
+TransactionManager --> ConnectionFactory
+ConnectionFactory <|.. PooledConnectionFactory
+StudentView <|.. MainFrame
+StudentController --> StudentView
+StudentController --> StudentManager
+StudentFactory ..> Student : creates
+Student ..> StudentValidator
+StudentPatch ..> Student
+Student "*" -- "*" Course : enrollments
+@enduml
